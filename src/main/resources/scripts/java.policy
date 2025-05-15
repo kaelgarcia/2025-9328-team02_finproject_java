@@ -1,0 +1,9 @@
+// Standard extensions get all permissions by default
+grant codeBase "file:${{java.ext.dirs}}/*" {
+    permission java.security.AllPermission;
+};
+
+// Give CORBA implementation full permissions
+grant {
+    permission java.security.AllPermission;
+}; 
