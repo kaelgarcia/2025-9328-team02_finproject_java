@@ -1,0 +1,95 @@
+/*
+ * What's The Word Game IDL
+ * Defines interfaces for communication between Java server and Python client
+ */
+
+module WhatsTheWord {
+    // --- Data structures ---
+    
+    struct PlayerInfo {
+        string username;
+        long score;
+        boolean isOnline;
+    };
+    
+    struct GameConfig {
+        long waitingTime;
+        long roundDuration;
+    };
+    
+    struct RoundResult {
+        string winner;
+        long completionTime;
+        string word;
+    };
+    
+    typedef sequence<PlayerInfo> PlayerInfoList;
+    typedef sequence<string> WordList;
+    typedef sequence<char> MaskedWord;
+    
+    // --- Callback interface for server-to-client communication ---
+    
+    interface GameCallback {
+        void onGameStart(in string gameId, in long wordLength);
+        void onLetterGuessed(in string gameId, in string playerId, in char letter, in boolean correct);
+        void onRoundEnd(in RoundResult result);
+        void onGameEnd(in string winner);
+        void onPlayerJoined(in string playerId);
+        void onPlayerLeft(in string playerId);
+        void onError(in string message);
+    };
+    
+    // --- Authentication Service ---
+    
+    interface Authentication {
+        boolean login(in string username, in string password);
+        void logout(in string username);
+        boolean isAdmin(in string username);
+    };
+    
+    // --- Game Manager ---
+    
+    interface GameManager {
+        // Game management
+        string joinGame(in string username);
+        void leaveGame(in string username, in string gameId);
+        
+        // Gameplay
+        boolean guessLetter(in string username, in string gameId, in char letter);
+        MaskedWord getGameState(in string gameId);
+        RoundResult getRoundResult(in string gameId);
+        
+        // Register callback for server-to-client communication
+        void registerCallback(in string username, in GameCallback callback);
+        void unregisterCallback(in string username);
+    };
+    
+    // --- Leaderboard ---
+    
+    interface Leaderboard {
+        PlayerInfoList getTopPlayers(in long count);
+        long getPlayerRank(in string username);
+    };
+    
+    // --- Admin Operations ---
+    
+    interface AdminOperations {
+        // User management
+        void createPlayer(in string username, in string password);
+        void deletePlayer(in string username);
+        
+        // Word management
+        boolean addWord(in string word, in string adminUsername);
+        boolean deleteWord(in string word);
+        WordList getWords(in long startIndex, in long count);
+        
+        // Game configuration
+        void updateGameConfig(in GameConfig config);
+        
+        // Player statistics
+        PlayerInfoList getAllPlayers();
+        PlayerInfoList getOnlinePlayers();
+        PlayerInfoList getPlayersByScoreRange(in long minScore, in long maxScore);
+        PlayerInfo getPlayerByUsername(in string username);
+    };
+}; 
